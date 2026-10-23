@@ -14,10 +14,30 @@ python manage.py seed_portfolio
 python manage.py runserver
 ```
 
-Open `http://127.0.0.1:8000` and `/admin/`. Set `SECRET_KEY`, `DEBUG=False`, `ALLOWED_HOSTS`, email values, and `SITE_URL` in production. Resume files belong under `media/` and are enabled through `RESUME_FILE`. SQLite is suitable for development; hosted deployments need persistent storage or Postgres.
+Open http://127.0.0.1:8000 and `/admin/`.
+
+Configure `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, email settings, and `SITE_URL` using your environment variables. Resume files belong under `media/` and are enabled through `RESUME_FILE`.
+
+SQLite is suitable for development. Hosted deployments should use persistent storage or PostgreSQL for production data.
 
 ## Deployment
 
-Render build command: `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate`. Start command: `gunicorn config.wsgi:application`. Configure the variables in `.env.example`; use persistent disk or Postgres for production data.
+### Render
 
-PythonAnywhere: upload the project, create a virtualenv, install `requirements.txt`, configure the WSGI file to point at `config.wsgi.application`, set environment variables, map `/static/` to `staticfiles/`, run migrations, and collect static files.
+Build command:
+
+```text
+pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate
+```
+
+Start command:
+
+```text
+gunicorn config.wsgi:application
+```
+
+Configure the environment variables from `.env.example`. Use persistent storage or PostgreSQL for production data.
+
+### PythonAnywhere
+
+Upload the project, create a virtual environment, install `requirements.txt`, configure the WSGI file to use `config.wsgi`, set environment variables, configure static files, run migrations, and collect static files.
