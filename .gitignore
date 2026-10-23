@@ -3,6 +3,8 @@
 __pycache__/
 *.py[cod]
 db.sqlite3
+db_backup.sqlite3
 media/
 staticfiles/
 .vscode/
+portfolio_data_backup.json
