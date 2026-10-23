@@ -1,0 +1,88 @@
+{% extends 'portfolio/base.html' %}
+{% load static %}
+{% block content %}
+
+<section class="hero hero-centered">
+  <div class="container">
+    <div class="hero-photo-wrap">
+      {% if AVAILABILITY_TEXT %}<p class="hero-availability"><span class="hero-photo-status-dot" aria-hidden="true"></span><span>{{ AVAILABILITY_TEXT }}</span></p>{% endif %}
+      <img class="hero-photo-round" src="{{ PROFILE_PHOTO }}" width="200" height="200" alt="Bhupendra Neupane, Health Informatics student and full-stack developer" fetchpriority="high">
+    </div>
+    <h1>Bhupendra Neupane</h1>
+    <p class="role role-rotator" aria-live="polite">
+      <span class="role-item is-active">Digital Health</span>
+      <span class="role-item">Clinical &amp; General Medicine</span>
+      <span class="role-item">Health Data Analytics</span>
+      <span class="role-item">Intelligent Health</span>
+    </p>
+    <p class="statement">Bridging clinical knowledge, healthcare data, and technology to build practical digital-health solutions.</p>
+    <div class="actions">
+      <a class="button primary" href="{% url 'projects' %}">View My Projects</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="statement-block reveal">
+      <h2>I Build Technology With Healthcare In Mind.</h2>
+      <p>Bhupendra combines a clinical foundation in General Medicine with Health Informatics, data analytics, and software development to explore better ways of solving real healthcare problems through technology.</p>
+    </div>
+    <div class="stats reveal" style="margin-top:2.6rem">
+      <div><strong data-count="{{ project_count }}">0</strong><span class="muted">Projects built</span></div>
+      <div><strong>{{ education_entries.0.status|default:"Current" }}</strong><span class="muted">Health Informatics, Kathmandu University</span></div>
+      <div><strong data-count="{{ skill_area_count }}">0</strong><span class="muted">Skill areas</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head center reveal">
+      <p class="eyebrow">What I Do</p>
+      <h2>Four disciplines, one direction</h2>
+      <p>Clinical understanding paired with modern engineering, applied to real healthcare problems.</p>
+    </div>
+    <div class="grid reveal">
+      <article class="card">
+        <span class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg></span>
+        <h3>Health Informatics</h3>
+        <p>Healthcare information systems, digital health, clinical workflows, and healthcare technology.</p>
+      </article>
+      <article class="card">
+        <span class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M12 20V4M20 20v-7"/></svg></span>
+        <h3>Health Data Analytics</h3>
+        <p>Data cleaning, analysis, visualization, statistics, and extracting meaningful insights from healthcare data.</p>
+      </article>
+      <article class="card">
+        <span class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg></span>
+        <h3>Full-Stack Development</h3>
+        <p>Modern frontend interfaces, backend systems, databases, APIs, and complete web applications.</p>
+      </article>
+      <article class="card">
+        <span class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M6.7 7.3 11 16M17.3 7.3 13 16M7 6h10"/></svg></span>
+        <h3>Digital Health &amp; AI</h3>
+        <p>Exploring machine learning, intelligent systems, clinical decision support, and AI applications in healthcare.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">Currently Exploring</p>
+      <h2>Always learning something new</h2>
+    </div>
+    <div class="explore-tags reveal">
+      <span class="tag">Healthcare Data Analytics</span>
+      <span class="tag">Machine Learning</span>
+      <span class="tag">Digital Health</span>
+      <span class="tag">Full-Stack Development</span>
+      <span class="tag">Health Information Systems</span>
+      <span class="tag">AI in Healthcare</span>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

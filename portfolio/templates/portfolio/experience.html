@@ -1,0 +1,53 @@
+{% extends 'portfolio/base.html' %}
+{% block title %}Experience | Bhupendra Neupane{% endblock %}
+{% block meta_description %}Clinical field experience of Bhupendra Neupane, including practice at Bheri Hospital and a rural primary health care centre in Banke, Nepal.{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:90rem;margin-inline:auto">
+    <div class="section-head reveal">
+      <p class="eyebrow">Experience</p>
+    </div>
+    <div class="experience-columns reveal">
+      <section class="experience-column">
+        <h2>Professional Experience</h2>
+        <div class="experience-table-wrap">
+          <table class="experience-table">
+            <thead><tr><th scope="col">Organization</th><th scope="col">Duration</th><th scope="col">Status</th><th scope="col">Key Work</th></tr></thead>
+            <tbody>
+          {% for item in experience_entries %}{% if item.experience_type == 'professional' %}
+            <tr><td><strong>{{ item.organization }}</strong><small>{{ item.position }}</small></td><td>{{ item.start_date }}{% if item.end_date %} - {{ item.end_date }}{% endif %}</td><td><span class="badge {{ item.experience_type }}">{{ item.get_experience_type_display }}</span></td><td>{{ item.summary|truncatewords:12 }}</td></tr>
+          {% endif %}{% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="experience-column">
+        <h2>Clinical &amp; Field Experience</h2>
+        <div class="experience-table-wrap">
+          <table class="experience-table">
+            <thead><tr><th scope="col">Organization</th><th scope="col">Duration</th><th scope="col">Status</th><th scope="col">Key Work</th></tr></thead>
+            <tbody>
+          {% for item in experience_entries %}{% if item.experience_type == 'clinical' %}
+            <tr><td><strong>{{ item.organization }}</strong><small>{{ item.position }}</small></td><td>{{ item.start_date }}{% if item.end_date %} - {{ item.end_date }}{% endif %}</td><td><span class="badge {{ item.experience_type }}">{{ item.get_experience_type_display }}</span></td><td>{{ item.summary|truncatewords:12 }}</td></tr>
+          {% endif %}{% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="experience-column">
+        <h2>Internship &amp; Volunteer Experience</h2>
+        <div class="experience-table-wrap">
+          <table class="experience-table">
+            <thead><tr><th scope="col">Organization</th><th scope="col">Duration</th><th scope="col">Status</th><th scope="col">Key Work</th></tr></thead>
+            <tbody>
+          {% for item in experience_entries %}{% if item.experience_type == 'volunteer' %}
+            <tr><td><strong>{{ item.organization }}</strong><small>{{ item.position }}</small></td><td>{{ item.start_date }}{% if item.end_date %} - {{ item.end_date }}{% endif %}</td><td><span class="badge {{ item.experience_type }}">{{ item.get_experience_type_display }}</span></td><td>{{ item.summary|truncatewords:12 }}</td></tr>
+          {% endif %}{% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+{% endblock %}

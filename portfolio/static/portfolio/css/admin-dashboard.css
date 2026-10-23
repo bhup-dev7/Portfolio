@@ -1,0 +1,12 @@
+.maintenance-intro{max-width:760px;margin:0 0 28px;padding:24px 28px;background:#fff;border:1px solid #d9e2e0;border-radius:12px;box-shadow:0 5px 18px rgba(20,42,54,.06)}
+.maintenance-kicker{margin:0 0 5px;color:#087f76;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.maintenance-intro h1{margin:0 0 8px;color:#142a38;font-size:28px}
+.maintenance-intro p:last-child{margin:0;color:#5c6d75;font-size:14px;line-height:1.6}
+.maintenance-section{margin:0 0 30px}
+.maintenance-section h2{margin:0 0 12px;color:#142a38;font-size:18px}
+.maintenance-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px;max-width:1000px}
+.maintenance-card{display:flex;min-height:92px;flex-direction:column;justify-content:center;gap:5px;padding:16px 18px;background:#fff;border:1px solid #d9e2e0;border-radius:10px;color:#142a38;text-decoration:none;box-shadow:0 3px 12px rgba(20,42,54,.04);transition:border-color .15s ease,box-shadow .15s ease,transform .15s ease}
+.maintenance-card:hover{border-color:#0d8f83;box-shadow:0 8px 18px rgba(20,42,54,.1);transform:translateY(-2px)}
+.maintenance-card strong{font-size:15px}.maintenance-card span{color:#667780;font-size:12px;line-height:1.4}
+.maintenance-public-links{display:flex;flex-wrap:wrap;gap:8px}.maintenance-public-links a{padding:8px 12px;border:1px solid #d9e2e0;border-radius:7px;background:#fff;color:#087f76;font-weight:700;text-decoration:none}.maintenance-public-links a:hover{border-color:#0d8f83;background:#e7f5f2}
+@media(max-width:700px){.maintenance-intro{padding:18px}.maintenance-grid{grid-template-columns:1fr}}

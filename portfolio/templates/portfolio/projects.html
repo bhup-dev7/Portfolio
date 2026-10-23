@@ -1,0 +1,47 @@
+{% extends 'portfolio/base.html' %}
+{% block title %}Projects | Bhupendra Neupane{% endblock %}
+{% block meta_description %}Real digital-health projects by Bhupendra Neupane: chronic disease management, home healthcare, and outbreak prediction, built with Python and Django.{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">Selected Work</p>
+      <h1>Featured Projects</h1>
+      <p>Turning healthcare problems into practical technology solutions.</p>
+    </div>
+    <div class="grid reveal">
+      {% for project in projects %}
+      <article class="project-card">
+        <div class="thumb">{% if project.image %}<img src="{{ project.image.url }}" alt="{{ project.title }} screenshot" loading="lazy">{% else %}{{ project.title|slice:":2" }}{% endif %}</div>
+        <div class="body">
+          <h2>{{ project.title }}</h2>
+          <p class="desc">{{ project.description|truncatewords:24 }}</p>
+          {% if project.role %}<p class="muted"><strong>Role:</strong> {{ project.role }}</p>{% endif %}
+          <div class="tag-row">{% for tech in project.tech_list %}<span class="tag">{{ tech }}</span>{% endfor %}</div>
+          <div class="card-actions">
+            {% if project.source_code_url %}<a class="button small" href="{{ project.source_code_url }}" target="_blank" rel="noopener">GitHub</a>{% endif %}
+            {% if project.live_demo_url %}<a class="button small" href="{{ project.live_demo_url }}" target="_blank" rel="noopener">Live Demo</a>{% endif %}
+            <a class="button small primary see-more" href="{{ project.get_absolute_url }}">See More <span aria-hidden="true">&rarr;</span></a>
+          </div>
+        </div>
+      </article>
+      {% empty %}
+      <p class="muted">No projects published yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">GitHub</p>
+      <h2>Code, Projects &amp; Experiments</h2>
+      <p>Live from <a href="https://github.com/bhup-dev7" target="_blank" rel="noopener">github.com/bhup-dev7</a>.</p>
+    </div>
+    <div class="grid reveal" data-github-repos="bhup-dev7">
+      <p class="muted">Loading repositories…</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

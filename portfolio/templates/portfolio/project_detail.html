@@ -1,0 +1,61 @@
+{% extends 'portfolio/base.html' %}
+{% load static %}
+{% block title %}{{ project.title }} | Bhupendra Neupane{% endblock %}
+{% block meta_description %}{{ project.description|truncatechars:155 }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:52rem;margin-inline:auto">
+    <p class="reveal"><a href="{% url 'projects' %}">← All projects</a></p>
+    <h1 class="reveal">{{ project.title }}</h1>
+    <p class="reveal muted" style="font-size:1.08rem">{{ project.description }}</p>
+
+    <div class="tag-row reveal">{% for tech in project.tech_list %}<span class="tag">{{ tech }}</span>{% endfor %}</div>
+    <div class="card-actions reveal" style="margin:1.2rem 0 2rem">
+      {% if project.source_code_url %}<a class="button" href="{{ project.source_code_url }}" target="_blank" rel="noopener">GitHub</a>{% endif %}
+      {% if project.live_demo_url %}<a class="button" href="{{ project.live_demo_url }}" target="_blank" rel="noopener">Live Demo</a>{% endif %}
+      {% if project.documentation_url %}<a class="button" href="{{ project.documentation_url }}" target="_blank" rel="noopener">Documentation</a>{% endif %}
+    </div>
+
+    {% if project.problem_statement %}<div class="reveal"><h2>Problem</h2><p>{{ project.problem_statement }}</p></div>{% endif %}
+    {% if project.objective %}<div class="reveal"><h2>Objective</h2><p>{{ project.objective }}</p></div>{% endif %}
+    {% if project.long_description %}<div class="reveal"><h2>Solution</h2><p>{{ project.long_description }}</p></div>{% endif %}
+    {% if project.role %}<div class="reveal"><h2>My Role in This Project</h2><p><strong>{{ project.role }}</strong></p></div>{% endif %}
+    {% if project.health_concepts %}<div class="reveal"><h2>Healthcare Context</h2><p>{{ project.health_concepts }}</p></div>{% endif %}
+
+    {% if project.architecture_stages %}
+    <div class="reveal">
+      <h2>Architecture</h2>
+      {% if project.slug == 'surakshanet-outbreak-disease-prediction-system' %}
+      <figure class="architecture-figure system-architecture-figure">
+        <img src="{% static 'portfolio/img/surakshanet-architecture.svg' %}" alt="SurakshaNet system architecture showing client, API, Django application, database, external services, and administrative flow" loading="lazy">
+      </figure>
+      {% else %}
+      <figure class="architecture-figure">
+        <div class="architecture" aria-label="Project architecture flow">
+          {% for stage in project.architecture_stages %}
+          <div class="architecture-node">
+            <span class="stage-number">{{ forloop.counter }}</span>
+            <span class="stage">{{ stage }}</span>
+          </div>{% if not forloop.last %}<span class="arrow" aria-hidden="true">&#8594;</span>{% endif %}
+          {% endfor %}
+        </div>
+        <figcaption>Figure 1. SurakshaNet request, application, data, and storage flow.</figcaption>
+      </figure>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if project.feature_list %}
+    <div class="reveal">
+      <h2>Key Features</h2>
+      <ul>{% for feature in project.feature_list %}<li>{{ feature }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+
+    {% if project.challenges %}<div class="reveal"><h2>Challenges</h2><p>{{ project.challenges }}</p></div>{% endif %}
+    {% if project.challenges_solution %}<div class="reveal"><h2>Solving the Challenges</h2><p>{{ project.challenges_solution }}</p></div>{% endif %}
+    {% if project.outcome %}<div class="reveal"><h2>Results</h2><p>{{ project.outcome }}</p></div>{% endif %}
+    {% if project.lessons_learned %}<div class="reveal"><h2>Lessons Learned</h2><p>{{ project.lessons_learned }}</p></div>{% endif %}
+  </div>
+</section>
+{% endblock %}

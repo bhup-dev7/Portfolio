@@ -1,0 +1,28 @@
+{% extends 'portfolio/base.html' %}
+{% block title %}Resume | Bhupendra Neupane{% endblock %}
+{% block meta_description %}View Bhupendra Neupane's resume or request a download.{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="resume-access-card reveal">
+      {% if token %}
+        <span class="eyebrow">Resume</span><h1>View my resume</h1>
+        <p class="lead access-prompt">Choose how you would like to access the resume.</p>
+        <div class="viewer-actions"><a class="button primary" href="{% url 'resume_file' token=token %}" target="_blank" rel="noopener">View</a><a class="button ghost" href="{% url 'resume_file' token=token %}?download=1">Download</a></div>
+        <p class="resume-security-note">This secure access link expires after 30 minutes.</p>
+      {% elif download_form %}
+        <span class="eyebrow">Resume download</span><h1>Request a download</h1>
+        <p class="lead">Please share a few details about your professional interest. Your information helps me understand who is downloading my resume.</p>
+        {% if form.errors %}<div class="form-errors" role="alert">Please complete the required fields and accept the authorization statement.</div>{% endif %}
+        <form method="post" novalidate><input type="hidden" name="action" value="download">{% csrf_token %}{% for field in form %}{% if field.name != 'authorization' %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>{{ field }}{% for error in field.errors %}<small>{{ error }}</small>{% endfor %}</div>{% endif %}{% endfor %}<label class="authorization-field">{{ form.authorization }} <span>{{ form.authorization.label }}</span></label><button class="button primary" type="submit">Submit &amp; Download</button></form>
+        <p class="resume-security-note">Access is logged with your name, organization, email, and date/time. The viewing session expires after 30 minutes.</p>
+        <p><a href="{% url 'resume' %}">Back to resume options</a></p>
+      {% else %}
+        <span class="eyebrow">Resume</span><h1>View my resume</h1>
+        <p class="lead access-prompt">Choose how you would like to access the resume.</p>
+        <div class="viewer-actions"><a class="button primary" href="{% url 'resume_preview' %}" target="_blank" rel="noopener">View</a><a class="button ghost" href="{% url 'resume' %}?action=download">Download</a></div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
