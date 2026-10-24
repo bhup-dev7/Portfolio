@@ -27,7 +27,7 @@ SQLite is suitable for development. Hosted deployments should use persistent sto
 Build command:
 
 ```text
-pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate
+pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput
 ```
 
 Start command:
@@ -36,7 +36,7 @@ Start command:
 gunicorn config.wsgi:application
 ```
 
-Configure the environment variables from `.env.example`. Use persistent storage or PostgreSQL for production data.
+Configure the environment variables from `.env.example`. The migration step must run before Gunicorn starts so database-backed pages have their PostgreSQL tables. Use persistent storage or PostgreSQL for production data.
 
 ### PythonAnywhere
 

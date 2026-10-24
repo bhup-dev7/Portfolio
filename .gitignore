@@ -4,7 +4,9 @@ __pycache__/
 *.py[cod]
 db.sqlite3
 db_backup.sqlite3
-media/
+/media/*
+!/media/site/
+!/media/resume/
 staticfiles/
 .vscode/
 portfolio_data_backup.json

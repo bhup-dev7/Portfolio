@@ -4,6 +4,7 @@ from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
 from django.http import Http404
 from django.http import HttpResponse
+from django.views.generic import RedirectView
 from django.urls import include, path, re_path
 import re
 
@@ -23,6 +24,7 @@ def blocked_resume_media(request):
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('favicon.ico', RedirectView.as_view(url='/static/portfolio/img/footer-photo.png', permanent=False)),
     path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='sitemap'),
     path('robots.txt', robots_txt, name='robots_txt'),
     path('', include('portfolio.urls')),

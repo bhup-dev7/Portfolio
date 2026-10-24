@@ -11,8 +11,24 @@ if not SECRET_KEY and not DEBUG:
 if not SECRET_KEY:
     SECRET_KEY = 'development-only-key'
 
-ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='', cast=Csv())
-SITE_URL = config('SITE_URL', default='http://127.0.0.1:8000').rstrip('/')
+DEFAULT_ALLOWED_HOSTS = [
+    'localhost',
+    '127.0.0.1',
+    'bhupendraneupane.info.np',
+    'www.bhupendraneupane.info.np',
+    'portfolio-8tcr.onrender.com',
+]
+configured_hosts = config('ALLOWED_HOSTS', default='', cast=Csv())
+ALLOWED_HOSTS = list(dict.fromkeys(DEFAULT_ALLOWED_HOSTS + configured_hosts))
+DEFAULT_CSRF_TRUSTED_ORIGINS = [
+    'https://bhupendraneupane.info.np',
+    'https://www.bhupendraneupane.info.np',
+    'https://portfolio-8tcr.onrender.com',
+]
+configured_csrf_origins = config('CSRF_TRUSTED_ORIGINS', default='', cast=Csv())
+CSRF_TRUSTED_ORIGINS = list(dict.fromkeys(DEFAULT_CSRF_TRUSTED_ORIGINS + configured_csrf_origins))
+default_site_url = 'http://127.0.0.1:8000' if DEBUG else 'https://bhupendraneupane.info.np'
+SITE_URL = config('SITE_URL', default=default_site_url).rstrip('/')
 RESUME_FILE = config('RESUME_FILE', default='')
 AVAILABILITY_TEXT = config('AVAILABILITY_TEXT', default='')
 AVAILABILITY_ACTIVE = config('AVAILABILITY_ACTIVE', default=False, cast=bool)
@@ -32,6 +48,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
+    'config.middleware.CanonicalHostMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -104,6 +121,7 @@ CSRF_COOKIE_SAMESITE = 'Lax'
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 SECURE_CROSS_ORIGIN_OPENER_POLICY = 'same-origin'
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 if not DEBUG:
     SECURE_SSL_REDIRECT = True
