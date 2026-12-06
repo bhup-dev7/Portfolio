@@ -1,0 +1,8 @@
+RewriteEngine On
+Options -Indexes
+<FilesMatch "^(\\.env|.*\\.(sqlite3|sql|log))$">
+  Require all denied
+</FilesMatch>
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [L,QSA]

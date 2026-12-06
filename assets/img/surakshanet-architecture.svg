@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">SurakshaNet System Architecture</title>
+  <desc id="desc">A diagram showing clients connecting through an API to application services, a SQLite database, and external services, followed by Nepal's administrative reporting flow.</desc>
+  <defs>
+    <style>
+      .bg{fill:#f7fafb}.panel{fill:#fff;stroke:#b9cbd5;stroke-width:2}.head{fill:#0b2545;font:700 23px Arial,sans-serif}.label{fill:#0b2545;font:700 18px Arial,sans-serif}.small{fill:#526675;font:15px Arial,sans-serif}.tiny{fill:#526675;font:14px Arial,sans-serif}.arrow{stroke:#0b7d7b;stroke-width:4;fill:none;marker-end:url(#arrow)}.accent{fill:#e1f2f0;stroke:#0b7d7b;stroke-width:2}.line{stroke:#d8e2e7;stroke-width:2}.section{fill:#eaf3f5;stroke:#b9cbd5;stroke-width:2}.white{fill:#fff}
+    </style>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#0b7d7b"/></marker>
+  </defs>
+  <rect class="bg" width="1600" height="900" rx="18"/>
+  <text x="42" y="55" class="head">SurakshaNet - System Architecture</text>
+  <text x="42" y="84" class="small">Disease surveillance and outbreak alert system for Nepal</text>
+
+  <rect class="panel" x="28" y="125" width="240" height="355" rx="14"/><text x="148" y="160" text-anchor="middle" class="label">1. Client Layer</text>
+  <rect class="accent" x="52" y="190" width="192" height="70" rx="9"/><text x="148" y="218" text-anchor="middle" class="label">Web Portal</text><text x="148" y="242" text-anchor="middle" class="tiny">Templates / Admin / Dashboard</text>
+  <rect class="accent" x="52" y="280" width="192" height="70" rx="9"/><text x="148" y="308" text-anchor="middle" class="label">Public Portal</text><text x="148" y="332" text-anchor="middle" class="tiny">Explorer / Advisories</text>
+  <rect class="accent" x="52" y="370" width="192" height="70" rx="9"/><text x="148" y="398" text-anchor="middle" class="label">Health Authority</text><text x="148" y="422" text-anchor="middle" class="tiny">Case reporting / Review</text>
+
+  <rect class="panel" x="330" y="125" width="230" height="355" rx="14"/><text x="445" y="160" text-anchor="middle" class="label">2. API Layer</text><circle class="accent" cx="445" cy="250" r="54"/><text x="445" y="258" text-anchor="middle" class="head">API</text><text x="445" y="335" text-anchor="middle" class="label">PHP REST</text><text x="445" y="360" text-anchor="middle" class="small">JSON / GeoJSON</text><text x="445" y="388" text-anchor="middle" class="small">Authentication</text>
+
+  <rect class="panel" x="620" y="125" width="370" height="355" rx="14"/><text x="805" y="160" text-anchor="middle" class="label">3. Application Layer - PHP</text>
+  <rect class="section" x="642" y="185" width="156" height="245" rx="10"/><text x="720" y="214" text-anchor="middle" class="label">Core Modules</text><text x="658" y="250" class="tiny">Users and roles</text><text x="658" y="282" class="tiny">Case reporting</text><text x="658" y="314" class="tiny">GIS and analytics</text><text x="658" y="346" class="tiny">Alert engine</text><text x="658" y="378" class="tiny">Investigation and lab</text>
+  <rect class="section" x="812" y="185" width="156" height="245" rx="10"/><text x="890" y="214" text-anchor="middle" class="label">Business Logic</text><text x="828" y="250" class="tiny">Validation</text><text x="828" y="282" class="tiny">Aggregation</text><text x="828" y="314" class="tiny">Outbreak detection</text><text x="828" y="346" class="tiny">Reports</text><text x="828" y="378" class="tiny">Notifications</text>
+
+  <rect class="panel" x="1050" y="125" width="230" height="355" rx="14"/><text x="1165" y="160" text-anchor="middle" class="label">4. Data Layer</text><ellipse class="accent" cx="1165" cy="238" rx="62" ry="22"/><path class="accent" d="M1103 238v65c0 12 28 22 62 22s62-10 62-22v-65"/><text x="1165" y="380" text-anchor="middle" class="label">SQLite Database</text><text x="1165" y="408" text-anchor="middle" class="small">Cases / Alerts / Users</text><text x="1165" y="432" text-anchor="middle" class="small">Locations / Health Data</text>
+
+  <rect class="panel" x="1340" y="125" width="230" height="355" rx="14"/><text x="1455" y="160" text-anchor="middle" class="label">5. External Services</text><rect class="accent" x="1362" y="195" width="186" height="62" rx="9"/><text x="1455" y="232" text-anchor="middle" class="label">GeoJSON Maps</text><rect class="accent" x="1362" y="275" width="186" height="62" rx="9"/><text x="1455" y="312" text-anchor="middle" class="label">Email / SMS</text><rect class="accent" x="1362" y="355" width="186" height="62" rx="9"/><text x="1455" y="392" text-anchor="middle" class="label">Health Standards</text>
+
+  <path class="arrow" d="M268 300H322"/><path class="arrow" d="M560 300H612"/><path class="arrow" d="M990 300H1042"/><path class="arrow" d="M1280 300H1332"/>
+  <rect class="panel" x="42" y="535" width="1516" height="155" rx="14"/><text x="68" y="572" class="label">Three-Tier Administrative Flow</text>
+  <rect class="accent" x="68" y="600" width="220" height="58" rx="8"/><text x="178" y="625" text-anchor="middle" class="label">Health Facility</text><text x="178" y="646" text-anchor="middle" class="tiny">Case reporting</text>
+  <rect class="accent" x="350" y="600" width="220" height="58" rx="8"/><text x="460" y="625" text-anchor="middle" class="label">Municipality</text><text x="460" y="646" text-anchor="middle" class="tiny">Review and aggregation</text>
+  <rect class="accent" x="632" y="600" width="220" height="58" rx="8"/><text x="742" y="625" text-anchor="middle" class="label">District</text><text x="742" y="646" text-anchor="middle" class="tiny">Supervision</text>
+  <rect class="accent" x="914" y="600" width="220" height="58" rx="8"/><text x="1024" y="625" text-anchor="middle" class="label">Province</text><text x="1024" y="646" text-anchor="middle" class="tiny">Analysis and decisions</text>
+  <rect class="accent" x="1196" y="600" width="330" height="58" rx="8"/><text x="1361" y="625" text-anchor="middle" class="label">Federal Level</text><text x="1361" y="646" text-anchor="middle" class="tiny">National surveillance and policy</text>
+  <path class="arrow" d="M288 629H342"/><path class="arrow" d="M570 629H624"/><path class="arrow" d="M852 629H906"/><path class="arrow" d="M1134 629H1188"/>
+  <rect class="panel" x="42" y="735" width="1516" height="90" rx="14"/><text x="68" y="788" class="label">Monitoring</text><text x="300" y="788" class="small">Logging</text><text x="540" y="788" class="small">Error tracking</text><text x="790" y="788" class="small">Performance</text><text x="1040" y="788" class="small">Security</text><text x="1275" y="788" class="small">Database backup</text>
+</svg>

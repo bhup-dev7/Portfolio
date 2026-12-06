@@ -1,43 +1,15 @@
 # Bhupendra Neupane Portfolio
 
-Django portfolio for Bhupendra Neupane, a Health Informatics student and developer focused on practical digital-health solutions for Nepal.
+Plain PHP 8.4 portfolio using PDO. MySQL 8.0 is supported for deployment; the existing SQLite database remains the default local fallback so current content and records continue to work.
 
 ## Local setup
 
-```text
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-copy .env.example .env
-python manage.py migrate
-python manage.py seed_portfolio
-python manage.py runserver
+```powershell
+php -S 127.0.0.1:8000 index.php
 ```
 
-Open http://127.0.0.1:8000 and `/admin/`.
+Open `http://127.0.0.1:8000` and `http://127.0.0.1:8000/admin/`.
 
-Configure `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, email settings, and `SITE_URL` using your environment variables. Resume files belong under `media/` and are enabled through `RESUME_FILE`.
+Copy .env.example into your server environment and set PHP_ADMIN_PASSWORD to a long random value. Configure DB_HOST, DB_NAME, DB_USER, and DB_PASSWORD to use MySQL 8.0. Run database/schema.mysql.sql before importing existing records.
 
-SQLite is suitable for development. Hosted deployments should use persistent storage or PostgreSQL for production data.
-
-## Deployment
-
-### Render
-
-Build command:
-
-```text
-pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput
-```
-
-Start command:
-
-```text
-gunicorn config.wsgi:application
-```
-
-Configure the environment variables from `.env.example`. The migration step must run before Gunicorn starts so database-backed pages have their PostgreSQL tables. Use persistent storage or PostgreSQL for production data.
-
-### PythonAnywhere
-
-Upload the project, create a virtual environment, install `requirements.txt`, configure the WSGI file to use `config.wsgi`, set environment variables, configure static files, run migrations, and collect static files.
+If DB_HOST is blank, the application reads the existing db.sqlite3 file. Uploaded files are served from media/; keep credentials and environment files outside the public web root.

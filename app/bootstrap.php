@@ -1,0 +1,179 @@
+<?php
+
+declare(strict_types=1);
+
+define('APP_BOOTSTRAPPED', true);
+$root = dirname(__DIR__);
+
+$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['SERVER_PORT'] ?? '') === '443');
+session_set_cookie_params([
+    'httponly' => true,
+    'secure' => $isHttps,
+    'samesite' => 'Lax',
+]);
+session_start();
+
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: SAMEORIGIN');
+header('Referrer-Policy: strict-origin-when-cross-origin');
+header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+
+$dbHost = trim((string) getenv('DB_HOST'));
+$dbName = trim((string) (getenv('DB_NAME') ?: 'portfolio'));
+$dbUser = (string) (getenv('DB_USER') ?: 'portfolio');
+$dbPassword = (string) (getenv('DB_PASSWORD') ?: '');
+$dbPort = (string) (getenv('DB_PORT') ?: '3306');
+
+try {
+    if ($dbHost !== '') {
+        $pdo = new PDO(
+            'mysql:host=' . $dbHost . ';port=' . $dbPort . ';dbname=' . $dbName . ';charset=utf8mb4',
+            $dbUser,
+            $dbPassword,
+            [PDO::ATTR_EMULATE_PREPARES => false]
+        );
+    } else {
+        // Keep the existing local SQLite data available until production is configured for MySQL.
+        $pdo = new PDO('sqlite:' . $root . DIRECTORY_SEPARATOR . 'db.sqlite3');
+    }
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+} catch (Throwable $exception) {
+    http_response_code(500);
+    exit('Database connection failed.');
+}
+
+function e(mixed $value): string
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+}
+
+function all_rows(PDO $pdo, string $sql, array $params = []): array
+{
+    $statement = $pdo->prepare($sql);
+    $statement->execute($params);
+    return $statement->fetchAll();
+}
+
+function one_row(PDO $pdo, string $sql, array $params = []): ?array
+{
+    $statement = $pdo->prepare($sql);
+    $statement->execute($params);
+    $row = $statement->fetch();
+    return $row === false ? null : $row;
+}
+
+function redirect(string $path): never
+{
+    header('Location: ' . $path);
+    exit;
+}
+
+function csrf_token(): string
+{
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+
+    return (string) $_SESSION['csrf_token'];
+}
+
+function verify_csrf(?string $token): bool
+{
+    return is_string($token) && $token !== '' && !empty($_SESSION['csrf_token'])
+        && hash_equals((string) $_SESSION['csrf_token'], $token);
+}
+
+function database_driver(PDO $pdo): string
+{
+    return (string) $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+}
+
+function table_columns(PDO $pdo, string $table): array
+{
+    if (!preg_match('/^[a-zA-Z0-9_]+$/', $table)) {
+        return [];
+    }
+
+    if (database_driver($pdo) === 'mysql') {
+        $statement = $pdo->prepare(
+            'SELECT COLUMN_NAME AS name FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? ORDER BY ORDINAL_POSITION'
+        );
+        $statement->execute([$table]);
+        return array_column($statement->fetchAll(), 'name');
+    }
+
+    return array_column($pdo->query('PRAGMA table_info("' . $table . '")')->fetchAll(), 'name');
+}
+
+function media_url(string $path): string
+{
+    return $path === '' ? '' : '/media/' . ltrim(str_replace('\\', '/', $path), '/');
+}
+
+function array_value_first(array $values, string $fallback = 'Digital health'): string
+{
+    return (string) (reset($values) ?: $fallback);
+}
+
+function text_excerpt(string $text, int $length): string
+{
+    $text = trim($text);
+    if ($length < 1 || $text === '') {
+        return '';
+    }
+
+    if (function_exists('mb_substr')) {
+        $excerpt = mb_substr($text, 0, $length);
+    } else {
+        preg_match('/^.{0,' . $length . '}/us', $text, $matches);
+        $excerpt = $matches[0] ?? substr($text, 0, $length);
+    }
+
+    if (strlen($text) <= strlen($excerpt)) {
+        return $text;
+    }
+
+    $lastSpace = function_exists('mb_strrpos')
+        ? mb_strrpos($excerpt, ' ')
+        : strrpos($excerpt, ' ');
+    if ($lastSpace !== false && $lastSpace > $length * 0.6) {
+        $excerpt = function_exists('mb_substr')
+            ? mb_substr($excerpt, 0, $lastSpace)
+            : substr($excerpt, 0, $lastSpace);
+    }
+
+    return rtrim($excerpt) . '…';
+}
+
+function text_length(string $text): int
+{
+    return function_exists('mb_strlen') ? mb_strlen($text) : strlen($text);
+}
+
+function resume_pdf_path(PDO $pdo): ?string
+{
+    $resume = one_row($pdo, 'SELECT * FROM portfolio_resume WHERE is_active = 1 ORDER BY updated_at DESC LIMIT 1');
+    $root = dirname(__DIR__);
+    $mediaRoot = realpath($root . '/media');
+    $candidate = $resume && $mediaRoot ? realpath($mediaRoot . DIRECTORY_SEPARATOR . ltrim((string) $resume['file'], '/\\')) : false;
+    if ($candidate !== false && $mediaRoot !== false && str_starts_with($candidate, $mediaRoot . DIRECTORY_SEPARATOR) && is_file($candidate) && strtolower(pathinfo($candidate, PATHINFO_EXTENSION)) === 'pdf') {
+        return $candidate;
+    }
+    $fallback = $root . '/media/resume.pdf';
+    return is_file($fallback) ? $fallback : null;
+}
+
+$siteSettings = one_row($pdo, 'SELECT * FROM portfolio_sitesettings WHERE id = 1');
+$siteMedia = one_row($pdo, 'SELECT * FROM portfolio_sitemedia WHERE id = 1');
+$siteUrl = rtrim((string) (getenv('APP_URL') ?: 'http://127.0.0.1:8000'), '/');
+$contentCounts = [
+    'experience' => (int) $pdo->query('SELECT COUNT(*) FROM portfolio_experience')->fetchColumn(),
+    'research' => (int) $pdo->query('SELECT COUNT(*) FROM portfolio_research')->fetchColumn(),
+    'certificates' => (int) $pdo->query('SELECT COUNT(*) FROM portfolio_certificate')->fetchColumn(),
+];
+$availability = $siteSettings['availability_text'] ?? 'Open to learning and meaningful digital-health work';
+$profilePhoto = !empty($siteMedia['profile_photo']) ? media_url($siteMedia['profile_photo']) : '/assets/img/footer-photo.png';
+$sidebarPhoto = !empty($siteMedia['sidebar_photo']) ? media_url($siteMedia['sidebar_photo']) : '/assets/img/footer-event-photo.jpeg';
+$footerPhoto = !empty($siteMedia['footer_photo']) ? media_url($siteMedia['footer_photo']) : '/assets/img/footer-event-photo.jpeg';
+$socialPreview = !empty($siteMedia['social_preview']) ? media_url($siteMedia['social_preview']) : '/assets/img/footer-photo.png';
