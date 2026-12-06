@@ -1,4 +1,5 @@
 RewriteEngine On
+DirectoryIndex index.php
 Options -Indexes
 <FilesMatch "^(\\.env|.*\\.(sqlite3|sql|log))$">
   Require all denied

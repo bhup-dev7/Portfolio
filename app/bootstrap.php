@@ -5,6 +5,29 @@ declare(strict_types=1);
 define('APP_BOOTSTRAPPED', true);
 $root = dirname(__DIR__);
 
+// Load a local .env file when the hosting panel does not expose variables
+// through the PHP process. Server-level variables always take precedence.
+$envFile = $root . DIRECTORY_SEPARATOR . '.env';
+if (is_readable($envFile)) {
+    foreach (file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
+        $line = trim($line);
+        if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) {
+            continue;
+        }
+        [$name, $value] = explode('=', $line, 2);
+        $name = trim($name);
+        $value = trim($value);
+        if ($name === '' || (getenv($name) !== false && getenv($name) !== '')) {
+            continue;
+        }
+        if (strlen($value) >= 2 && (($value[0] === '"' && $value[-1] === '"') || ($value[0] === "'" && $value[-1] === "'"))) {
+            $value = substr($value, 1, -1);
+        }
+        putenv($name . '=' . $value);
+        $_ENV[$name] = $value;
+    }
+}
+
 $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['SERVER_PORT'] ?? '') === '443');
 session_set_cookie_params([
     'httponly' => true,
