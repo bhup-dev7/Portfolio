@@ -1,5 +1,7 @@
-CREATE DATABASE IF NOT EXISTS portfolio CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE portfolio;
+-- InfinityFree/phpMyAdmin compatible schema.
+-- Select if0_43629019_Portfolio before importing this file.
+-- Database creation and database switching are intentionally omitted because
+-- shared-hosting users are not permitted to create or switch databases.
 
 CREATE TABLE IF NOT EXISTS portfolio_project (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,

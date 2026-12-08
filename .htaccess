@@ -1,6 +1,7 @@
 RewriteEngine On
 DirectoryIndex index.php
 Options -Indexes
+RewriteRule ^(?:app|database|deployment|storage|\.git|\.vscode)(?:/|$) - [F,L,NC]
 <FilesMatch "^(\\.env|.*\\.(sqlite3|sql|log))$">
   Require all denied
 </FilesMatch>

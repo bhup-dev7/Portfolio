@@ -14,20 +14,26 @@ $requestedFile = realpath(__DIR__ . $uri);
 $documentRoot = realpath(__DIR__);
 if ($uri !== '' && $requestedFile !== false && $documentRoot !== false && str_starts_with($requestedFile, $documentRoot . DIRECTORY_SEPARATOR) && is_file($requestedFile)) {
     $extension = strtolower(pathinfo($requestedFile, PATHINFO_EXTENSION));
-    $types = ['css' => 'text/css', 'js' => 'application/javascript', 'png' => 'image/png', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'svg' => 'image/svg+xml', 'pdf' => 'application/pdf'];
+    $types = ['css' => 'text/css', 'js' => 'application/javascript', 'png' => 'image/png', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'webp' => 'image/webp', 'avif' => 'image/avif', 'svg' => 'image/svg+xml', 'pdf' => 'application/pdf', 'woff2' => 'font/woff2'];
     if (isset($types[$extension])) {
         header('Content-Type: ' . $types[$extension]);
+        header('Cache-Control: public, max-age=604800, immutable');
+        readfile($requestedFile);
+        exit;
     }
-    readfile($requestedFile);
-    exit;
+    if ($uri !== '/index.php') {
+        http_response_code(404);
+        exit;
+    }
+    $uri = '';
 }
 
 if (str_starts_with($uri, '/media/')) {
     $path = realpath(__DIR__ . '/media' . substr($uri, 6));
     $mediaRoot = realpath(__DIR__ . '/media');
-    if ($path !== false && $mediaRoot !== false && str_starts_with($path, $mediaRoot) && is_file($path)) {
+    if ($path !== false && $mediaRoot !== false && str_starts_with($path, $mediaRoot . DIRECTORY_SEPARATOR) && is_file($path)) {
         $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
-        $types = ['pdf' => 'application/pdf', 'png' => 'image/png', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'doc' => 'application/msword', 'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+        $types = ['pdf' => 'application/pdf', 'png' => 'image/png', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'webp' => 'image/webp', 'doc' => 'application/msword', 'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
         header('Content-Type: ' . ($types[$extension] ?? 'application/octet-stream'));
         header('X-Content-Type-Options: nosniff');
         readfile($path);
@@ -167,8 +173,17 @@ if ($route === '/admin' || str_starts_with($route, '/admin/')) {
         } elseif (text_length($fullName) > 120 || text_length($organization) > 160 || text_length($role) > 160 || $fullName === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || $authorization === false) {
             $resumeErrors = 'Please complete the required fields with valid information.';
         } else {
-            $statement = $pdo->prepare('INSERT INTO portfolio_resumeaccess (full_name, organization, role, email, accessed_at, revoked) VALUES (?, ?, ?, ?, ?, 0)');
-            $statement->execute([$fullName, $organization, $role, $email, gmdate('Y-m-d H:i:s')]);
+            $statement = $pdo->prepare('INSERT INTO portfolio_resumeaccess (full_name, organization, role, reason, contact_number, email, organization_website, accessed_at, revoked) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)');
+            $statement->execute([
+                $fullName,
+                $organization,
+                $role,
+                trim((string) ($_POST['reason'] ?? '')),
+                trim((string) ($_POST['contact_number'] ?? '')),
+                $email,
+                trim((string) ($_POST['organization_website'] ?? '')),
+                gmdate('Y-m-d H:i:s'),
+            ]);
             $path = resume_pdf_path($pdo);
             if ($path !== null) {
                 header('Content-Type: application/pdf');
@@ -215,17 +230,17 @@ if ($route === '/admin' || str_starts_with($route, '/admin/')) {
     $contentTemplate = __DIR__ . '/templates/contact.php';
 } elseif ($route === '/robots.txt') {
     header('Content-Type: text/plain');
-    echo "User-agent: *\nAllow: /\n";
+    echo "User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: " . absolute_url('/sitemap.xml') . "\n";
     exit;
 } elseif ($route === '/sitemap.xml') {
     header('Content-Type: application/xml');
     $projects = all_rows($pdo, 'SELECT slug FROM portfolio_project ORDER BY sort_order ASC');
     echo '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
     foreach (['', '/about/', '/skills/', '/projects/', '/education/', '/experience/', '/research/', '/contact/'] as $path) {
-        echo '<url><loc>' . e('http://localhost:8000' . $path) . '</loc></url>';
+        echo '<url><loc>' . e(absolute_url($path)) . '</loc></url>';
     }
     foreach ($projects as $project) {
-        echo '<url><loc>' . e('http://localhost:8000/projects/' . rawurlencode($project['slug']) . '/') . '</loc></url>';
+        echo '<url><loc>' . e(absolute_url('/projects/' . rawurlencode($project['slug']) . '/')) . '</loc></url>';
     }
     echo '</urlset>';
     exit;
